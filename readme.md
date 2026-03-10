@@ -38,10 +38,6 @@ Welcome to **netflix_app**, an interactive data analysis dashboard built with [S
    ```bash
    pip install -r requirements.txt
    ```
-   > **Note:** If `requirements.txt` is not provided, install main dependencies manually:
-   ```bash
-   pip install streamlit pandas matplotlib
-   ```
 
 ---
 
