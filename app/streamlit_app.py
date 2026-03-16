@@ -10,12 +10,80 @@ import os
 
 st.set_page_config(
     page_title="Netflix ML Dashboard",
+    page_icon="🎬",
     layout="wide"
 )
 
-plt.style.use("ggplot")
+# -------------------------------------------------
+# CUSTOM STYLES
+# -------------------------------------------------
 
-st.title("Netflix Data Analysis & ML Prediction")
+st.markdown(
+"""
+<style>
+
+/* Main title */
+.main-title {
+    font-size: 42px;
+    font-weight: 700;
+    color: #E50914;
+    margin-bottom: 10px;
+}
+
+/* Section headers */
+.section-header {
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+/* Sub headers */
+.sub-header {
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+/* Metric styling */
+.metric-card {
+    background-color: #111;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+/* Prediction result */
+.prediction-box {
+    font-size: 22px;
+    font-weight: 600;
+    color: #00FF9C;
+}
+
+/* Button styling */
+.stButton > button {
+    background-color: #E50914;
+    color: white;
+    font-size: 16px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+}
+
+.stButton > button:hover {
+    background-color: #b20710;
+}
+
+</style>
+""",
+unsafe_allow_html=True
+)
+
+# -------------------------------------------------
+# TITLE
+# -------------------------------------------------
+
+st.markdown('<div class="main-title">Netflix Data Analysis & ML Prediction</div>', unsafe_allow_html=True)
 
 # -------------------------------------------------
 # PATH HANDLING
@@ -65,7 +133,7 @@ model, country_encoder, genre_encoder, rating_encoder = load_model()
 # TABS
 # -------------------------------------------------
 
-tab1, tab2 = st.tabs(["Data Analysis", "ML Prediction"])
+tab1, tab2 = st.tabs(["📊 Data Analysis", "🤖 ML Prediction"])
 
 # =================================================
 # TAB 1 — DATA ANALYSIS
@@ -73,7 +141,7 @@ tab1, tab2 = st.tabs(["Data Analysis", "ML Prediction"])
 
 with tab1:
 
-    st.header("Dataset Overview")
+    st.markdown('<div class="section-header">Dataset Overview</div>', unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3)
 
@@ -83,7 +151,7 @@ with tab1:
 
     st.divider()
 
-    st.subheader("Content Insights")
+    st.markdown('<div class="section-header">Content Insights</div>', unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
@@ -92,20 +160,14 @@ with tab1:
     # -----------------------------
     with col1:
 
-        fig, ax = plt.subplots(
-            figsize=(6,4),
-            constrained_layout=True
-        )
+        st.markdown('<div class="sub-header">Content Type Distribution</div>', unsafe_allow_html=True)
 
-        df["type"].value_counts().plot(
-            kind="bar",
-            ax=ax
-        )
+        fig, ax = plt.subplots(figsize=(6,4), constrained_layout=True)
 
-        ax.set_title("Content Type Distribution")
+        df["type"].value_counts().plot(kind="bar", ax=ax)
+
         ax.set_xlabel("Type")
         ax.set_ylabel("Count")
-
         ax.tick_params(axis='x', rotation=30)
 
         st.pyplot(fig, use_container_width=True)
@@ -115,16 +177,14 @@ with tab1:
     # -----------------------------
     with col2:
 
+        st.markdown('<div class="sub-header">Content Growth Over Time</div>', unsafe_allow_html=True)
+
         year_counts = df["release_year"].value_counts().sort_index()
 
-        fig, ax = plt.subplots(
-            figsize=(6,4),
-            constrained_layout=True
-        )
+        fig, ax = plt.subplots(figsize=(6,4), constrained_layout=True)
 
         year_counts.plot(ax=ax)
 
-        ax.set_title("Content Growth Over Time")
         ax.set_xlabel("Year")
         ax.set_ylabel("Titles")
 
@@ -132,28 +192,19 @@ with tab1:
 
     st.divider()
 
-    # -----------------------------
-    # Chart 3
-    # -----------------------------
-
-    st.subheader("Top Countries Producing Content")
+    st.markdown('<div class="sub-header">Top Countries Producing Content</div>', unsafe_allow_html=True)
 
     top_countries = df["country"].value_counts().head(10)
 
-    fig, ax = plt.subplots(
-        figsize=(7,4),
-        constrained_layout=True
-    )
+    fig, ax = plt.subplots(figsize=(7,4), constrained_layout=True)
 
     top_countries.plot(kind="bar", ax=ax)
 
     ax.set_xlabel("Country")
     ax.set_ylabel("Number of Titles")
-
     ax.tick_params(axis='x', rotation=40)
 
     st.pyplot(fig, use_container_width=True)
-
 
 # =================================================
 # TAB 2 — ML PREDICTION
@@ -161,7 +212,7 @@ with tab1:
 
 with tab2:
 
-    st.header("Predict Netflix Content Rating")
+    st.markdown('<div class="section-header">Predict Netflix Content Rating</div>', unsafe_allow_html=True)
 
     release_year = st.number_input(
         "Release Year",
@@ -194,16 +245,17 @@ with tab2:
         genre_encoded = genre_encoder.transform([genre])[0]
 
         input_df = pd.DataFrame({
-
             "release_year": [release_year],
             "country": [country_encoded],
             "duration": [duration],
             "listed_in": [genre_encoded]
-
         })
 
         prediction = model.predict(input_df)
 
         rating = rating_encoder.inverse_transform(prediction)[0]
 
-        st.success(f"Predicted Rating: {rating}")
+        st.markdown(
+            f'<div class="prediction-box">Predicted Rating: {rating}</div>',
+            unsafe_allow_html=True
+        )
